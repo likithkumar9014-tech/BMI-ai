@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BMI Pro — Biology Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --green:#2d6a4f;--green-l:#52b788;--green-pale:#d8f3dc;
+  --blue:#1d6fa4;--blue-pale:#dbeafe;
+  --amber:#b45309;--amber-pale:#fef3c7;
+  --red:#c0392b;--red-pale:#fee2e2;
+  --purple:#6d28d9;--purple-pale:#ede9fe;
+  --bg:#f0f4f0;--bg2:#e8ede8;--card:#ffffff;
+  --text:#1b2e22;--muted:#6b7a6e;--border:#d4dcd4;
+  --radius:18px;--shadow:0 4px 24px rgba(45,106,79,0.09);
+}
+[data-theme="dark"]{
+  --bg:#111814;--bg2:#1a211a;--card:#1f2a1f;
+  --text:#e8f0e8;--muted:#8aaa8a;--border:#2e3e2e;
+  --green-pale:#1a3528;--blue-pale:#172433;--amber-pale:#2a1f0e;
+  --red-pale:#2a1212;--purple-pale:#1e1535;
+  --shadow:0 4px 24px rgba(0,0,0,0.3);
+}
+
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;box-shadow:var(--shadow)}
+.nav-brand{font-family:'Playfair Display',serif;color:var(--green);font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{border:none;background:transparent;padding:8px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.85rem;cursor:pointer;color:var(--muted);transition:all .2s}
+.nav-tab.active,.nav-tab:hover{background:var(--green-pale);color:var(--green);font-weight:500}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);background:var(--card);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;color:var(--text)}
+.icon-btn:hover{background:var(--green-pale);border-color:var(--green-l)}
+
+/* LAYOUT */
+.container{max-width:900px;margin:0 auto;padding:2rem 1rem 5rem}
+.page{display:none}.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius);padding:1.8rem;box-shadow:var(--shadow);margin-bottom:1.5rem;border:1px solid var(--border);transition:background .3s,border .3s}
+.card-title{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--green);margin-bottom:1.2rem;display:flex;align-items:center;gap:8px}
+
+/* TOGGLE */
+.pill-toggle{display:flex;background:var(--bg2);border-radius:50px;padding:4px;width:fit-content;margin-bottom:1.4rem}
+.pill-toggle button{border:none;background:transparent;padding:7px 20px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:0.88rem;cursor:pointer;color:var(--muted);transition:all .2s}
+.pill-toggle button.active{background:var(--green);color:#fff;font-weight:500}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+@media(max-width:768px){.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:0.8rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.input-wrap{display:flex;align-items:center;background:var(--bg);border-radius:10px;border:1.5px solid var(--border);transition:border-color .2s}
+.input-wrap:focus-within{border-color:var(--green-l)}
+.input-wrap input,.input-wrap select{flex:1;border:none;background:transparent;padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--text);outline:none}
+.input-wrap span{padding:0 12px;font-size:0.82rem;color:var(--muted);white-space:nowrap}
+
+/* SLIDER */
+.slider-row{display:flex;flex-direction:column;gap:5px}
+.slider-row label{font-size:.8rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between}
+.slider-row label span{color:var(--green);font-weight:600}
+.slider-row input[type=range]{width:100%;accent-color:var(--green);height:4px}
+
+/* BUTTONS */
+.btn{padding:11px 22px;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--green);color:#fff;width:100%;font-size:1rem;padding:13px;border-radius:12px;margin-top:1.2rem;letter-spacing:.3px}
+.btn-primary:hover{background:#235c40;transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text);border-radius:10px}
+.btn-outline:hover{border-color:var(--green-l);color:var(--green)}
+.btn-sm{padding:7px 14px;font-size:.82rem}
+
+/* RESULT */
+#result-section{display:none;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.bmi-hero{text-align:center;padding:1.5rem 0 1rem}
+.bmi-big{font-family:'Playfair Display',serif;font-size:5.5rem;font-weight:700;line-height:1;transition:color .4s}
+.bmi-badge{display:inline-block;margin-top:.5rem;padding:6px 22px;border-radius:50px;font-size:1.1rem;font-weight:500;transition:all .4s}
+
+/* GAUGE */
+.gauge-wrap{margin:1.2rem 0 .4rem;position:relative}
+.gauge-track{height:14px;border-radius:50px;background:linear-gradient(to right,#1d6fa4 0%,#52b788 20%,#e9c46a 42%,#f4a261 65%,#e63946 100%);position:relative}
+.gauge-needle{position:absolute;top:-5px;transform:translateX(-50%);width:24px;height:24px;background:var(--text);border-radius:50%;border:3px solid var(--card);box-shadow:0 2px 10px rgba(0,0,0,.2);transition:left .7s cubic-bezier(.34,1.56,.64,1)}
+.gauge-labels{display:flex;justify-content:space-between;margin-top:7px;font-size:.7rem;color:var(--muted)}
+
+/* CAT CARDS */
+.cat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:1.2rem}
+@media(max-width:600px){.cat-cards{grid-template-columns:1fr 1fr}}
+.cat-card{border-radius:12px;padding:12px 13px;border:2px solid transparent;transition:all .25s}
+.cat-card .crange{font-weight:600;font-size:.92rem}
+.cat-card .cname{font-size:.75rem;margin-top:2px;opacity:.75}
+.cat-card.uw{background:var(--blue-pale)}.cat-card.uw .crange{color:var(--blue)}
+.cat-card.nw{background:var(--green-pale)}.cat-card.nw .crange{color:var(--green)}
+.cat-card.ow{background:var(--amber-pale)}.cat-card.ow .crange{color:var(--amber)}
+.cat-card.ob{background:var(--red-pale)}.cat-card.ob .crange{color:var(--red)}
+.cat-card.active-cat{border-width:2px;border-color:currentColor;transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.cat-card.uw.active-cat{border-color:var(--blue)}
+.cat-card.nw.active-cat{border-color:var(--green)}
+.cat-card.ow.active-cat{border-color:var(--amber)}
+.cat-card.ob.active-cat{border-color:var(--red)}
+
+/* METRIC STAT CARDS */
+.stat-card{background:var(--bg2);border-radius:12px;padding:14px 16px;text-align:center;border:1px solid var(--border)}
+.stat-label{font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.stat-val{font-size:1.5rem;font-weight:600;color:var(--green);line-height:1}
+.stat-sub{font-size:.72rem;color:var(--muted);margin-top:4px}
+
+/* FORMULA BOX */
+.formula{background:var(--bg2);border:1.5px dashed var(--border);border-radius:12px;padding:1rem 1.2rem;font-family:'Courier New',monospace;font-size:.9rem;color:var(--green);text-align:center;margin:.8rem 0}
+
+/* NOTE */
+.note{border-radius:12px;padding:1rem 1.2rem;font-size:.88rem;line-height:1.65;border-left:4px solid var(--green);background:var(--green-pale)}
+.note strong{color:var(--green)}
+.note.blue{border-color:var(--blue);background:var(--blue-pale)}.note.blue strong{color:var(--blue)}
+.note.amber{border-color:var(--amber);background:var(--amber-pale)}.note.amber strong{color:var(--amber)}
+.note.red{border-color:var(--red);background:var(--red-pale)}.note.red strong{color:var(--red)}
+.note.purple{border-color:var(--purple);background:var(--purple-pale)}.note.purple strong{color:var(--purple)}
+
+/* HISTORY */
+.history-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.history-row:last-child{border-bottom:none}
+.h-bmi{font-size:1.3rem;font-weight:600;min-width:54px}
+.h-info{flex:1}
+.h-date{font-size:.75rem;color:var(--muted)}
+.h-cat{font-size:.8rem;font-weight:500}
+.h-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:4px;border-radius:6px;transition:all .2s}
+.h-del:hover{color:var(--red);background:var(--red-pale)}
+.trend-arrow{font-size:1rem;margin-left:4px}
+
+/* TIPS ACCORDION */
+.accordion-item{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.accordion-header{width:100%;background:var(--card);border:none;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:500;color:var(--text);text-align:left;transition:background .2s}
+.accordion-header:hover{background:var(--bg2)}
+.accordion-header .acc-icon{font-size:1rem;transition:transform .25s;color:var(--muted)}
+.accordion-header.open .acc-icon{transform:rotate(45deg)}
+.accordion-body{display:none;padding:12px 16px;font-size:.875rem;line-height:1.7;color:var(--muted);background:var(--bg2)}
+.accordion-body.open{display:block}
+
+/* PROGRESS RING */
+.progress-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.progress-ring-wrap p{font-size:.78rem;color:var(--muted);text-align:center}
+
+/* BODY SILHOUETTE SVG */
+.silhouette-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+th{text-align:left;padding:8px 10px;font-size:.75rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+
+/* PRINT */
+@media print{
+  nav,.nav-actions,#page-calc .btn-primary,#result-section .btn-outline,.history-page,.tips-page{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+}
+
+/* HEADER */
+.page-header{text-align:center;padding:2rem 0 1.5rem}
+.page-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);color:var(--green)}
+.page-header p{color:var(--muted);margin-top:.3rem;font-size:.95rem}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-pale);color:var(--green);font-size:.78rem;font-weight:500;padding:4px 12px;border-radius:50px;margin-bottom:.8rem}
+
+/* COMPARISON TABLE */
+.comp-row-hl td{background:var(--green-pale)!important;font-weight:500}
+
+/* CHART container */
+.chart-box{position:relative;height:220px;margin-top:1rem}
+
+/* CALORIE BARS */
+.cal-bar-wrap{display:flex;flex-direction:column;gap:10px;margin-top:.8rem}
+.cal-bar-item .cb-label{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px}
+.cb-label span:first-child{color:var(--text);font-weight:500}
+.cb-label span:last-child{color:var(--green);font-weight:600}
+.cb-track{height:10px;background:var(--bg2);border-radius:50px;overflow:hidden}
+.cb-fill{height:100%;border-radius:50px;background:var(--green-l);transition:width .8s ease}
+
+/* FOOTER */
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">🌿 BMI Pro</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('calc')">Calculator</button>
+    <button class="nav-tab" onclick="showPage('history')">History</button>
+    <button class="nav-tab" onclick="showPage('learn')">Biology</button>
+    <button class="nav-tab" onclick="showPage('tips')">Health Tips</button>
+    <button class="nav-tab" onclick="showPage('diet')" style="background:linear-gradient(135deg,#d8f3dc,#b7e4c7);color:var(--green);font-weight:600">🤖 AI Diet Plan</button>
+  </div>
+  <div class="nav-actions">
+    <button class="icon-btn" onclick="window.print()" title="Print">🖨️</button>
+    <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Dark mode">🌙</button>
+  </div>
+</nav>
+
+<!-- ======== PAGE: CALCULATOR ======== -->
+<div class="page active" id="page-calc">
+<div class="container">
+
+  <div class="page-header">
+    <div class="hero-badge">🎓 Biology Class Project</div>
+    <h1>BMI Calculator</h1>
+    <p>Body Mass Index — Full Health Analysis</p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="card-title">📏 Your Measurements</div>
+
+    <div class="pill-toggle">
+      <button class="active" id="btn-metric" onclick="setUnit('metric')">Metric (kg / cm)</button>
+      <button id="btn-imperial" onclick="setUnit('imperial')">Imperial (lb / in)</button>
+    </div>
+
+    <div class="g2">
+      <div class="field">
+        <label>Height</label>
+        <div class="input-wrap">
+          <input type="number" id="height" placeholder="e.g. 170" min="50" max="300" oninput="liveCalc()"/>
+          <span id="height-unit">cm</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Weight</label>
+        <div class="input-wrap">
+          <input type="number" id="weight" placeholder="e.g. 65" min="10" max="500" oninput="liveCalc()"/>
+          <span id="weight-unit">kg</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-top:.9rem">
+      <div class="field">
+        <label>Age (years)</label>
+        <div class="input-wrap">
+          <input type="number" id="age" placeholder="e.g. 17" min="5" max="120"/>
+          <span>yrs</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Biological Sex</label>
+        <div class="input-wrap">
+          <select id="sex">
+            <option value="">Select...</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity for calorie calc -->
+    <div class="field" style="margin-top:.9rem">
+      <label>Activity Level</label>
+      <div class="input-wrap">
+        <select id="activity">
+          <option value="1.2">Sedentary (little or no exercise)</option>
+          <option value="1.375">Light (1–3 days/week)</option>
+          <option value="1.55" selected>Moderate (3–5 days/week)</option>
+          <option value="1.725">Active (6–7 days/week)</option>
+          <option value="1.9">Very Active (twice/day or hard labour)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- LIVE BMI MINI PREVIEW -->
+    <div id="live-preview" style="display:none;margin-top:1rem;padding:10px 14px;background:var(--bg2);border-radius:10px;display:flex;align-items:center;gap:12px;border:1px solid var(--border)">
+      <span style="font-size:.82rem;color:var(--muted)">Live preview:</span>
+      <span id="live-bmi" style="font-size:1.3rem;font-weight:600;color:var(--green)">—</span>
+      <span id="live-cat" style="font-size:.82rem;color:var(--muted)"></span>
+    </div>
+
+    <button class="btn btn-primary" onclick="calculate()">Calculate Full Report →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+
+    <!-- BMI HERO -->
+    <div class="card">
+      <div class="card-title">📊 Your BMI Result</div>
+      <div class="bmi-hero">
+        <div class="bmi-big" id="bmi-number">—</div>
+        <div class="bmi-badge" id="bmi-label">—</div>
+      </div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-track">
+          <div class="gauge-needle" id="needle" style="left:0%"></div>
+        </div>
+        <div class="gauge-labels">
+          <span>≤16</span><span>18.5</span><span>25</span><span>30</span><span>40+</span>
+        </div>
+      </div>
+
+      <div class="cat-cards">
+        <div class="cat-card uw" id="cat-uw"><div class="crange">Below 18.5</div><div class="cname">Underweight</div></div>
+        <div class="cat-card nw" id="cat-nw"><div class="crange">18.5 – 24.9</div><div class="cname">Normal Weight</div></div>
+        <div class="cat-card ow" id="cat-ow"><div class="crange">25 – 29.9</div><div class="cname">Overweight</div></div>
+        <div class="cat-card ob" id="cat-ob"><div class="crange">30 & above</div><div class="cname">Obese</div></div>
+      </div>
+
+      <div id="advice-box" style="margin-top:1.2rem"></div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="g4" id="stat-cards">
+      <div class="stat-card"><div class="stat-label">Your BMI</div><div class="stat-val" id="sc-bmi">—</div><div class="stat-sub">kg/m²</div></div>
+      <div class="stat-card"><div class="stat-label">Ideal Weight</div><div class="stat-val" id="sc-ideal">—</div><div class="stat-sub">kg range</div></div>
+      <div class="stat-card"><div class="stat-label">Body Fat %</div><div class="stat-val" id="sc-fat">—</div><div class="stat-sub">estimated</div></div>
+      <div class="stat-card"><div class="stat-label">Daily Calories</div><div class="stat-val" id="sc-cal">—</div><div class="stat-sub">maintenance</div></div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="g2" style="margin-top:1.5rem">
+
+      <!-- Population chart -->
+      <div class="card">
+        <div class="card-title" style="font-size:1rem">📈 BMI Population Distribution</div>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem">Where you sit vs. the population</p>
+        <div class="chart-box"><canvas id="popChart"></canvas></div>
+      </div>
+
+      <!-- Calorie needs -->
+      <div class="card">
+        <div class="card-title" style="font-size:1rem">🔥 Daily Calorie Needs</div>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem">Based on your BMR & activity level</p>
+        <div class="cal-bar-wrap" id="cal-bars"></div>
+      </div>
+    </div>
+
+    <!-- BODY FAT DETAILS -->
+    <div class="card">
+      <div class="card-title">🧬 Body Composition Breakdown</div>
+      <div class="g3">
+        <div style="text-align:center">
+          <svg width="120" height="120" viewBox="0 0 120 120" id="fat-ring">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--bg2)" stroke-width="14"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--green-l)" stroke-width="14"
+              stroke-dasharray="314" stroke-dashoffset="314" id="fat-arc"
+              style="transition:stroke-dashoffset 1s ease;transform:rotate(-90deg);transform-origin:60px 60px"/>
+            <text x="60" y="56" text-anchor="middle" font-size="16" font-weight="600" fill="var(--text)" id="fat-ring-text">—</text>
+            <text x="60" y="70" text-anchor="middle" font-size="9" fill="var(--muted)">body fat</text>
+          </svg>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <div class="stat-card"><div class="stat-label">Est. Fat Mass</div><div class="stat-val" id="fat-mass">—</div><div class="stat-sub">kg</div></div>
+          <div class="stat-card"><div class="stat-label">Lean Mass</div><div class="stat-val" id="lean-mass">—</div><div class="stat-sub">kg</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <div class="stat-card"><div class="stat-label">BMR</div><div class="stat-val" id="sc-bmr">—</div><div class="stat-sub">kcal/day</div></div>
+          <div class="stat-card"><div class="stat-label">Ideal BMI</div><div class="stat-val">21.7</div><div class="stat-sub">centre of normal</div></div>
+        </div>
+      </div>
+      <div id="fat-note" style="margin-top:1rem"></div>
+    </div>
+
+    <!-- WEIGHT GOAL -->
+    <div class="card">
+      <div class="card-title">🎯 Weight to Ideal Range</div>
+      <div class="g2">
+        <div>
+          <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">To reach a healthy BMI (18.5–24.9), your target weight range is:</p>
+          <div class="stat-card" style="margin-bottom:10px"><div class="stat-label">Minimum healthy weight</div><div class="stat-val" id="w-min">—</div><div class="stat-sub">kg (BMI 18.5)</div></div>
+          <div class="stat-card"><div class="stat-label">Maximum healthy weight</div><div class="stat-val" id="w-max">—</div><div class="stat-sub">kg (BMI 24.9)</div></div>
+        </div>
+        <div>
+          <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Adjustment from your current weight:</p>
+          <div id="weight-diff-box"></div>
+          <div class="note" id="goal-note" style="margin-top:10px;font-size:.83rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEALTH RISK TABLE -->
+    <div class="card">
+      <div class="card-title">⚕️ Health Risk Assessment</div>
+      <table>
+        <thead><tr><th>Condition</th><th>Your Risk</th><th>Normal Risk</th></tr></thead>
+        <tbody id="risk-table"></tbody>
+      </table>
+    </div>
+
+    <!-- SAVE / ACTIONS -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:.5rem">
+      <button class="btn btn-outline btn-sm" onclick="saveToHistory()">💾 Save to History</button>
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Report</button>
+      <button class="btn btn-outline btn-sm" onclick="copyResult()">📋 Copy Result</button>
+    </div>
+
+  </div><!-- /result-section -->
+
+</div>
+</div><!-- /page-calc -->
+
+<!-- ======== PAGE: HISTORY ======== -->
+<div class="page" id="page-history">
+<div class="container">
+  <div class="page-header"><h1>📅 BMI History</h1><p>Track your progress over time</p></div>
+
+  <div class="card">
+    <div class="card-title">📉 Trend Chart</div>
+    <div class="chart-box"><canvas id="histChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗂️ All Records</div>
+    <div id="history-list"><p style="color:var(--muted);font-size:.9rem">No records yet. Calculate your BMI and save it!</p></div>
+    <div style="margin-top:1rem">
+      <button class="btn btn-outline btn-sm" onclick="clearHistory()" style="color:var(--red);border-color:var(--red)">🗑️ Clear All History</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ======== PAGE: LEARN ======== -->
+<div class="page" id="page-learn">
+<div class="container">
+  <div class="page-header"><h1>🔬 The Biology of BMI</h1><p>Everything your textbook says — and more</p></div>
+
+  <div class="card">
+    <div class="card-title">📖 What is BMI?</div>
+    <div class="note">Body Mass Index (BMI) is a numerical measurement derived from an individual's weight and height. Developed by Belgian mathematician Adolphe Quetelet in the 1830s (originally called the <em>Quetelet Index</em>), it was adopted by the medical community as a quick population-level screening tool for weight-related health risks.</div>
+    <div class="formula" style="margin-top:1rem">
+      BMI = Weight (kg) ÷ Height² (m²) &nbsp;|&nbsp; Imperial: (Weight in lb ÷ Height² in in²) × 703
+    </div>
+    <div class="note" style="margin-top:.8rem">
+      <strong>Example:</strong> A person 1.70 m tall weighing 68 kg → BMI = 68 ÷ (1.70 × 1.70) = 68 ÷ 2.89 ≈ <strong>23.5</strong> (Normal weight)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧪 BMI Classification (WHO Standard)</div>
+    <table>
+      <thead><tr><th>BMI Range</th><th>Category</th><th>Health Risk</th></tr></thead>
+      <tbody>
+        <tr><td>&lt; 16.0</td><td style="color:var(--blue)">Severe underweight</td><td>Very high</td></tr>
+        <tr><td>16.0 – 18.4</td><td style="color:var(--blue)">Underweight</td><td>Moderate</td></tr>
+        <tr class="comp-row-hl"><td>18.5 – 24.9</td><td style="color:var(--green)">✅ Normal weight</td><td>Low (baseline)</td></tr>
+        <tr><td>25.0 – 29.9</td><td style="color:var(--amber)">Overweight (Pre-obese)</td><td>Increased</td></tr>
+        <tr><td>30.0 – 34.9</td><td style="color:var(--red)">Obesity Class I</td><td>High</td></tr>
+        <tr><td>35.0 – 39.9</td><td style="color:var(--red)">Obesity Class II</td><td>Very high</td></tr>
+        <tr><td>≥ 40.0</td><td style="color:var(--red)">Obesity Class III (Morbid)</td><td>Extremely high</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧬 Biological Mechanisms</div>
+    <div class="g2">
+      <div>
+        <h3 style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;color:var(--green)">Adipose Tissue & Metabolism</h3>
+        <p style="font-size:.85rem;line-height:1.7;color:var(--muted)">Adipose (fat) tissue is not merely storage — it secretes hormones called <strong>adipokines</strong> (leptin, adiponectin) that regulate appetite and insulin sensitivity. Excess adipose tissue leads to leptin resistance, chronic inflammation, and metabolic disruption — the biological basis of obesity-related disease.</p>
+      </div>
+      <div>
+        <h3 style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;color:var(--green)">Endocrine System Effects</h3>
+        <p style="font-size:.85rem;line-height:1.7;color:var(--muted)">High BMI is associated with elevated cortisol, disrupted oestrogen/testosterone balance, thyroid hormone resistance, and hyperinsulinemia. These hormonal disruptions create feedback loops that make weight management physiologically complex.</p>
+      </div>
+      <div>
+        <h3 style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;color:var(--green)">Cardiovascular Impact</h3>
+        <p style="font-size:.85rem;line-height:1.7;color:var(--muted)">Excess body fat — especially visceral fat around organs — increases LDL cholesterol and triglycerides, promotes arterial inflammation, and raises blood pressure, dramatically increasing risk of atherosclerosis, heart attack, and stroke.</p>
+      </div>
+      <div>
+        <h3 style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;color:var(--green)">Insulin & Type 2 Diabetes</h3>
+        <p style="font-size:.85rem;line-height:1.7;color:var(--muted)">Adipocytes release free fatty acids that interfere with insulin receptor signalling in muscle and liver cells. This causes insulin resistance — the pancreas compensates by overproducing insulin, eventually leading to beta-cell exhaustion and Type 2 Diabetes Mellitus.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Limitations of BMI</div>
+    <div class="g2">
+      <div class="note blue"><strong>Muscle vs Fat:</strong> BMI cannot distinguish lean muscle from adipose tissue. Athletes with high muscle mass are often falsely classified as overweight or obese despite having low body fat percentages.</div>
+      <div class="note amber"><strong>Age & Sex Bias:</strong> The same BMI has different implications for men, women, children, and the elderly. Body composition changes significantly with age and biological sex.</div>
+      <div class="note purple"><strong>Ethnicity:</strong> Research shows Asian populations face higher health risks at lower BMI thresholds. The WHO has alternative cut-off points for Asian populations (e.g., 23 instead of 25 for overweight).</div>
+      <div class="note"><strong>Distribution:</strong> BMI ignores <em>where</em> fat is stored. Visceral (abdominal) fat is far more dangerous than subcutaneous fat, and two people with the same BMI can have very different health profiles.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌍 Global BMI Statistics</div>
+    <div class="chart-box" style="height:260px"><canvas id="globalChart"></canvas></div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem;text-align:center">Average BMI by region — WHO Global Health Observatory data</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ======== PAGE: HEALTH TIPS ======== -->
+<div class="page" id="page-tips">
+<div class="container">
+  <div class="page-header"><h1>💚 Health & Wellness Guide</h1><p>Evidence-based tips for a healthy body</p></div>
+
+  <div class="card">
+    <div class="card-title">🏃 Exercise & Physical Activity</div>
+    <div id="acc-exercise"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🥗 Nutrition & Diet</div>
+    <div id="acc-nutrition"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Mental Health & Sleep</div>
+    <div id="acc-mental"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 Quick Daily Healthy Habits</div>
+    <div class="g3" id="habit-cards"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======== PAGE: AI DIET PLANNER ======== -->
+<div class="page" id="page-diet">
+<div class="container">
+  <div class="page-header">
+    <div class="hero-badge">🤖 Powered by Claude AI</div>
+    <h1>AI Diet Planner</h1>
+    <p>Personalised meal plans generated just for you</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚙️ Your Preferences</div>
+    <div class="g2">
+      <div class="field">
+        <label>Diet Type</label>
+        <div class="input-wrap">
+          <select id="d-diet">
+            <option value="balanced">Balanced (no restriction)</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="keto">Keto / Low-Carb</option>
+            <option value="mediterranean">Mediterranean</option>
+            <option value="high-protein">High Protein</option>
+            <option value="indian">Indian (South Asian)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Goal</label>
+        <div class="input-wrap">
+          <select id="d-goal">
+            <option value="lose">Lose Weight</option>
+            <option value="maintain">Maintain Weight</option>
+            <option value="gain">Gain / Build Muscle</option>
+            <option value="energy">Boost Energy</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Allergies / Avoid</label>
+        <div class="input-wrap">
+          <input type="text" id="d-allergies" placeholder="e.g. nuts, dairy, gluten"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Meals per Day</label>
+        <div class="input-wrap">
+          <select id="d-meals">
+            <option value="3">3 meals</option>
+            <option value="4">3 meals + 1 snack</option>
+            <option value="5" selected>3 meals + 2 snacks</option>
+            <option value="6">6 small meals</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Cuisine Preference</label>
+        <div class="input-wrap">
+          <select id="d-cuisine">
+            <option value="any">Any / Mixed</option>
+            <option value="indian">Indian</option>
+            <option value="asian">East Asian</option>
+            <option value="western">Western</option>
+            <option value="mediterranean">Mediterranean</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Plan Duration</label>
+        <div class="input-wrap">
+          <select id="d-days">
+            <option value="1">1-Day Plan</option>
+            <option value="3" selected>3-Day Plan</option>
+            <option value="7">Full Week (7 days)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="d-bmi-notice" class="note" style="margin-top:1rem;font-size:.85rem">
+      💡 <strong>Tip:</strong> Calculate your BMI first so the AI can personalise your calorie targets and macros.
+    </div>
+    <button class="btn btn-primary" onclick="generateDietPlan()" id="d-gen-btn">✨ Generate My AI Diet Plan</button>
+  </div>
+
+  <div id="d-loading" style="display:none;text-align:center;padding:3rem 1rem">
+    <div class="ai-spinner"></div>
+    <p style="color:var(--muted);margin-top:1rem;font-size:.95rem" id="d-load-msg">Crafting your personalised meal plan...</p>
+  </div>
+
+  <div id="d-result" style="display:none">
+    <div class="card">
+      <div class="card-title">📊 Daily Macro Targets</div>
+      <div class="g4" id="d-macro-stats"></div>
+      <div class="chart-box" style="height:180px;margin-top:1.2rem"><canvas id="macroChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🍽️ Your Personalised Meal Plan</div>
+      <div id="d-day-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem"></div>
+      <div id="d-meals-output"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🛒 Smart Grocery List</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Tap items to check them off as you shop.</p>
+      <div id="d-grocery"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔄 Healthy Food Swaps</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Smart substitutions to make your diet easier and tastier.</p>
+      <div id="d-swaps"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💬 Ask the AI Nutritionist</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Have a question about your plan? Ask anything!</p>
+      <div id="d-chat-history" style="max-height:320px;overflow-y:auto;margin-bottom:1rem;display:flex;flex-direction:column;gap:10px"></div>
+      <div style="display:flex;gap:8px">
+        <div class="input-wrap" style="flex:1">
+          <input type="text" id="d-chat-input" placeholder="e.g. Can I replace chicken with paneer?" onkeydown="if(event.key==='Enter')sendDietChat()"/>
+        </div>
+        <button class="btn btn-primary" style="margin-top:0;width:auto;padding:11px 18px" onclick="sendDietChat()">Send ↗</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:.8rem" id="d-quick-q"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="generateDietPlan()">🔄 Regenerate Plan</button>
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Print Plan</button>
+      <button class="btn btn-outline" onclick="copyDietPlan()">📋 Copy Plan</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<style>
+.ai-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--green-l);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.meal-block{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.meal-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg2);cursor:pointer;user-select:none}
+.meal-header .meal-icon{font-size:1.3rem}
+.meal-header .meal-name{font-weight:600;font-size:.95rem;flex:1}
+.meal-header .meal-cal{font-size:.8rem;color:var(--green);font-weight:500;background:var(--green-pale);padding:3px 10px;border-radius:50px}
+.meal-body{padding:14px 16px;display:none}
+.meal-body.open{display:block}
+.meal-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.meal-item:last-child{border-bottom:none}
+.mi-dot{width:7px;height:7px;border-radius:50%;background:var(--green-l);margin-top:5px;flex-shrink:0}
+.mi-food{flex:1;color:var(--text);line-height:1.4}
+.mi-macro{font-size:.74rem;color:var(--muted);text-align:right;white-space:nowrap;padding-left:8px}
+.day-tab{border:1.5px solid var(--border);background:transparent;padding:7px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;cursor:pointer;color:var(--muted);transition:all .2s}
+.day-tab.active{border-color:var(--green);background:var(--green-pale);color:var(--green);font-weight:600}
+.grocery-cat{margin-bottom:1.1rem}
+.grocery-cat h4{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:.5rem}
+.grocery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:6px}
+.grocery-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:.83rem;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .2s}
+.grocery-item.checked{opacity:.4;text-decoration:line-through}
+.grocery-item:hover{border-color:var(--green-l)}
+.swap-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.87rem;flex-wrap:wrap}
+.swap-row:last-child{border-bottom:none}
+.swap-from{flex:1;color:var(--muted);text-decoration:line-through;min-width:100px}
+.swap-arrow{color:var(--green);font-weight:700;font-size:1.1rem}
+.swap-to{flex:1;color:var(--text);font-weight:500;min-width:100px}
+.swap-reason{font-size:.75rem;color:var(--muted);flex:1.2;min-width:120px}
+.chat-bubble{padding:10px 14px;border-radius:12px;font-size:.87rem;line-height:1.6;max-width:86%;white-space:pre-wrap}
+.chat-bubble.user{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-bubble.ai{background:var(--bg2);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;border:1px solid var(--border)}
+.quick-q-btn{border:1.5px solid var(--border);background:var(--card);padding:6px 12px;border-radius:50px;font-size:.77rem;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .2s}
+.quick-q-btn:hover{border-color:var(--green-l);color:var(--green)}
+</style>
+
+<footer><p>🌱 Biology Project — BMI Pro | All data is for educational purposes only. Always consult a healthcare professional for medical advice.</p></footer>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let unit = 'metric';
+let currentBMI = null;
+let currentWeightKg = null;
+let currentHeightM = null;
+let bmiHistory = JSON.parse(localStorage.getItem('bmiHistory') || '[]');
+let popChartInst = null, histChartInst = null, globalChartInst = null;
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'learn') renderGlobalChart();
+  if (id === 'tips') renderTips();
+}
+
+// ============================================================
+// DARK MODE
+// ============================================================
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-btn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ============================================================
+// UNITS
+// ============================================================
+function setUnit(u) {
+  unit = u;
+  document.getElementById('btn-metric').classList.toggle('active', u === 'metric');
+  document.getElementById('btn-imperial').classList.toggle('active', u === 'imperial');
+  document.getElementById('height-unit').textContent = u === 'metric' ? 'cm' : 'in';
+  document.getElementById('weight-unit').textContent = u === 'metric' ? 'kg' : 'lb';
+  document.getElementById('height').placeholder = u === 'metric' ? 'e.g. 170' : 'e.g. 67';
+  document.getElementById('weight').placeholder = u === 'metric' ? 'e.g. 65' : 'e.g. 143';
+}
+
+// ============================================================
+// LIVE PREVIEW
+// ============================================================
+function liveCalc() {
+  const h = parseFloat(document.getElementById('height').value);
+  const w = parseFloat(document.getElementById('weight').value);
+  if (!h || !w || h <= 0 || w <= 0) { document.getElementById('live-preview').style.display = 'none'; return; }
+  const hm = unit === 'metric' ? h / 100 : h * 0.0254;
+  const wkg = unit === 'metric' ? w : w * 0.453592;
+  const bmi = wkg / (hm * hm);
+  const cat = bmiCategory(bmi);
+  document.getElementById('live-bmi').textContent = bmi.toFixed(1);
+  document.getElementById('live-cat').textContent = '— ' + cat.label;
+  document.getElementById('live-preview').style.display = 'flex';
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return { label: 'Underweight', key: 'uw', color: '#1d6fa4', bg: 'var(--blue-pale)', tc: '#1e40af' };
+  if (bmi < 25)   return { label: 'Normal Weight', key: 'nw', color: '#2d6a4f', bg: 'var(--green-pale)', tc: '#166534' };
+  if (bmi < 30)   return { label: 'Overweight', key: 'ow', color: '#b45309', bg: 'var(--amber-pale)', tc: '#92400e' };
+  return           { label: 'Obese', key: 'ob', color: '#c0392b', bg: 'var(--red-pale)', tc: '#991b1b' };
+}
+
+function bmr(weightKg, heightM, age, sex) {
+  // Mifflin-St Jeor
+  const hcm = heightM * 100;
+  if (sex === 'male') return 10 * weightKg + 6.25 * hcm - 5 * age + 5;
+  if (sex === 'female') return 10 * weightKg + 6.25 * hcm - 5 * age - 161;
+  return 10 * weightKg + 6.25 * hcm - 5 * age - 78; // neutral
+}
+
+function bodyFatPct(bmi, age, sex) {
+  // Deurenberg formula
+  const sexFactor = (sex === 'male') ? 1 : 0;
+  return (1.20 * bmi) + (0.23 * (age || 25)) - (10.8 * sexFactor) - 5.4;
+}
+
+// ============================================================
+// MAIN CALCULATE
+// ============================================================
+function calculate() {
+  const hVal = parseFloat(document.getElementById('height').value);
+  const wVal = parseFloat(document.getElementById('weight').value);
+  const age  = parseInt(document.getElementById('age').value) || 25;
+  const sex  = document.getElementById('sex').value || 'male';
+  const actF = parseFloat(document.getElementById('activity').value);
+
+  if (!hVal || !wVal || hVal <= 0 || wVal <= 0) { alert('Please enter valid height and weight.'); return; }
+
+  const hm   = unit === 'metric' ? hVal / 100 : hVal * 0.0254;
+  const wkg  = unit === 'metric' ? wVal : wVal * 0.453592;
+  const bmi  = wkg / (hm * hm);
+
+  currentBMI = bmi; currentWeightKg = wkg; currentHeightM = hm;
+
+  const cat  = bmiCategory(bmi);
+  const pct  = Math.min(100, Math.max(0, ((bmi - 14) / 26) * 100));
+
+  // — BMI Display —
+  document.getElementById('bmi-number').textContent = bmi.toFixed(1);
+  document.getElementById('bmi-number').style.color = cat.color;
+  const lbl = document.getElementById('bmi-label');
+  lbl.textContent = cat.label;
+  lbl.style.background = cat.bg;
+  lbl.style.color = cat.tc;
+  document.getElementById('needle').style.left = pct + '%';
+
+  // — Category highlight —
+  ['cat-uw','cat-nw','cat-ow','cat-ob'].forEach(id => document.getElementById(id).classList.remove('active-cat'));
+  document.getElementById('cat-' + cat.key).classList.add('active-cat');
+
+  // — Ideal weight —
+  const wMin = (18.5 * hm * hm).toFixed(1);
+  const wMax = (24.9 * hm * hm).toFixed(1);
+
+  // — Body fat —
+  const fatPct = Math.max(5, Math.min(55, bodyFatPct(bmi, age, sex)));
+  const fatMass = (wkg * fatPct / 100).toFixed(1);
+  const leanMass = (wkg - parseFloat(fatMass)).toFixed(1);
+
+  // — BMR & Calories —
+  const bmrVal = bmr(wkg, hm, age, sex);
+  const tdee = bmrVal * actF;
+
+  // — Stat cards —
+  document.getElementById('sc-bmi').textContent   = bmi.toFixed(1);
+  document.getElementById('sc-ideal').textContent = wMin + '–' + wMax;
+  document.getElementById('sc-fat').textContent   = fatPct.toFixed(1) + '%';
+  document.getElementById('sc-cal').textContent   = Math.round(tdee);
+  document.getElementById('sc-bmr').textContent   = Math.round(bmrVal);
+
+  // — Body fat ring —
+  const arc = document.getElementById('fat-arc');
+  const offset = 314 - (314 * fatPct / 100);
+  arc.style.strokeDashoffset = offset;
+  arc.style.stroke = fatPct > 30 ? '#e63946' : fatPct > 22 ? '#f4a261' : '#52b788';
+  document.getElementById('fat-ring-text').textContent = fatPct.toFixed(1) + '%';
+  document.getElementById('fat-mass').textContent  = fatMass + ' kg';
+  document.getElementById('lean-mass').textContent = leanMass + ' kg';
+
+  // — Fat note —
+  const healthyFatM = sex === 'female' ? '21–33%' : '8–19%';
+  document.getElementById('fat-note').innerHTML = `<div class="note" style="font-size:.83rem">
+    <strong>Healthy body fat range</strong> for your sex: <strong>${healthyFatM}</strong>. Your estimated body fat is <strong>${fatPct.toFixed(1)}%</strong>.
+    This uses the Deurenberg formula — for precise measurement, consider DEXA scan or hydrostatic weighing.
+  </div>`;
+
+  // — Calorie bars —
+  const cGoals = [
+    {label:'Lose weight (–500 kcal)', val: Math.round(tdee - 500)},
+    {label:'Maintenance', val: Math.round(tdee)},
+    {label:'Light gain (+250 kcal)', val: Math.round(tdee + 250)},
+    {label:'Muscle gain (+500 kcal)', val: Math.round(tdee + 500)},
+  ];
+  const maxCal = Math.max(...cGoals.map(c => c.val));
+  document.getElementById('cal-bars').innerHTML = cGoals.map(c =>
+    `<div class="cal-bar-item">
+      <div class="cb-label"><span>${c.label}</span><span>${c.val.toLocaleString()} kcal</span></div>
+      <div class="cb-track"><div class="cb-fill" style="width:${Math.round(c.val / maxCal * 100)}%"></div></div>
+    </div>`
+  ).join('');
+
+  // — Weight goal —
+  document.getElementById('w-min').textContent = wMin;
+  document.getElementById('w-max').textContent = wMax;
+  const diff = wkg - parseFloat(wMax);
+  const diffMin = wkg - parseFloat(wMin);
+  let diffHTML = '';
+  if (wkg < parseFloat(wMin)) {
+    const d = (parseFloat(wMin) - wkg).toFixed(1);
+    diffHTML = `<div class="stat-card"><div class="stat-label">Need to gain</div><div class="stat-val" style="color:var(--blue)">${d} kg</div></div>`;
+    document.getElementById('goal-note').innerHTML = `<strong>Goal:</strong> Gain at least <strong>${d} kg</strong> to reach healthy range. Focus on nutrient-dense, calorie-rich foods and strength training.`;
+    document.getElementById('goal-note').className = 'note blue';
+  } else if (wkg > parseFloat(wMax)) {
+    const d = (wkg - parseFloat(wMax)).toFixed(1);
+    diffHTML = `<div class="stat-card"><div class="stat-label">Need to lose</div><div class="stat-val" style="color:var(--red)">${d} kg</div></div>`;
+    document.getElementById('goal-note').innerHTML = `<strong>Goal:</strong> Lose <strong>${d} kg</strong> to reach healthy range. A safe rate is 0.5 kg/week through moderate caloric deficit and exercise.`;
+    document.getElementById('goal-note').className = 'note amber';
+  } else {
+    diffHTML = `<div class="stat-card"><div class="stat-label">Status</div><div class="stat-val" style="color:var(--green)">✅ Healthy</div></div>`;
+    document.getElementById('goal-note').innerHTML = `<strong>Great!</strong> You are already within the healthy weight range. Focus on maintaining through balanced diet and regular activity.`;
+    document.getElementById('goal-note').className = 'note';
+  }
+  document.getElementById('weight-diff-box').innerHTML = diffHTML;
+
+  // — Health risks —
+  const riskLevel = (bmi) => {
+    if (bmi < 18.5) return { t: '⚠️ Increased', c: 'var(--blue)' };
+    if (bmi < 25)   return { t: '✅ Low', c: 'var(--green)' };
+    if (bmi < 30)   return { t: '⚠️ Elevated', c: 'var(--amber)' };
+    return           { t: '🔴 High', c: 'var(--red)' };
+  };
+  const baseRisk = riskLevel(bmi);
+  const risks = [
+    ['Type 2 Diabetes',       bmi < 25 ? '✅ Low' : bmi < 30 ? '⚠️ Moderate' : '🔴 High'],
+    ['Heart Disease',         bmi < 25 ? '✅ Low' : bmi < 30 ? '⚠️ Elevated' : '🔴 High'],
+    ['Hypertension',          bmi < 25 ? '✅ Low' : bmi < 30 ? '⚠️ Moderate' : '🔴 High'],
+    ['Certain Cancers',       bmi < 25 ? '✅ Low' : bmi < 30 ? '⚠️ Slightly elevated' : '🔴 Elevated'],
+    ['Sleep Apnea',           bmi < 30 ? '✅ Low' : '🔴 High'],
+    ['Osteoporosis',          bmi < 18.5 ? '⚠️ Elevated' : '✅ Low'],
+    ['Nutrient Deficiency',   bmi < 18.5 ? '⚠️ High risk' : '✅ Low'],
+    ['Metabolic Syndrome',    bmi < 25 ? '✅ Low' : bmi < 30 ? '⚠️ Moderate' : '🔴 High'],
+  ];
+  document.getElementById('risk-table').innerHTML = risks.map(([c, r]) =>
+    `<tr><td>${c}</td><td style="font-weight:500">${r}</td><td style="color:var(--green);font-size:.8rem">Low (BMI 22)</td></tr>`
+  ).join('');
+
+  // — Advice —
+  const adviceMap = {
+    uw: `<div class="note blue"><strong>Underweight Advisory:</strong> Your BMI indicates you may be underweight. This is associated with malnutrition, bone density loss, weakened immunity, and hormonal disruption. Consider consulting a dietitian for a calorie-dense, nutrient-rich plan.</div>`,
+    nw: `<div class="note"><strong>🎉 Healthy Weight!</strong> Your BMI is in the ideal range. Keep up balanced nutrition, regular exercise, good sleep, and stress management to maintain long-term health.</div>`,
+    ow: `<div class="note amber"><strong>Overweight Advisory:</strong> A BMI in this range increases risk of cardiovascular disease, type 2 diabetes, and joint problems. Even a 5–10% weight reduction significantly lowers these risks.</div>`,
+    ob: `<div class="note red"><strong>Medical Attention Advised:</strong> A BMI ≥ 30 is clinically linked to serious health complications. Please consult a healthcare professional for a personalized treatment plan involving diet, exercise, and possibly medical intervention.</div>`,
+  };
+  document.getElementById('advice-box').innerHTML = adviceMap[cat.key];
+  if (age < 18) {
+    document.getElementById('advice-box').innerHTML += `<div class="note purple" style="margin-top:10px"><strong>👶 Note for Adolescents:</strong> Standard BMI thresholds do not apply for those under 18. Use WHO/CDC BMI-for-age percentile charts for accurate assessment.</div>`;
+  }
+
+  // — Population chart —
+  renderPopChart(bmi);
+
+  // — Show result —
+  document.getElementById('result-section').style.display = 'block';
+  setTimeout(() => document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function renderPopChart(bmi) {
+  if (popChartInst) popChartInst.destroy();
+  const ctx = document.getElementById('popChart').getContext('2d');
+  const bins = ['<16','16-18.4','18.5-24.9','25-29.9','30-34.9','35-39.9','≥40'];
+  const data = [1, 5, 38, 30, 15, 7, 4];
+  const colors = bins.map(b => {
+    const lo = parseFloat(b);
+    if (bmi < 18.5 && b.startsWith('<16')) return '#1d6fa4';
+    if (bmi >= 16 && bmi < 18.5 && b === '16-18.4') return '#1d6fa4';
+    if (bmi >= 18.5 && bmi < 25 && b === '18.5-24.9') return '#2d6a4f';
+    if (bmi >= 25 && bmi < 30 && b === '25-29.9') return '#b45309';
+    if (bmi >= 30 && bmi < 35 && b === '30-34.9') return '#c0392b';
+    if (bmi >= 35 && bmi < 40 && b === '35-39.9') return '#c0392b';
+    if (bmi >= 40 && b === '≥40') return '#c0392b';
+    return 'rgba(130,160,130,0.4)';
+  });
+  popChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: bins, datasets: [{ data, backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw + '% of population' } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: { grid: { color: 'rgba(128,128,128,.1)' }, ticks: { callback: v => v + '%', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function renderGlobalChart() {
+  if (globalChartInst) return;
+  const ctx = document.getElementById('globalChart').getContext('2d');
+  globalChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Oceania','N. America','Europe','Latin Am.','Middle East','World Avg','S. Asia','Sub-Saharan Af.'],
+      datasets: [{ data: [27.6, 27.5, 26.1, 25.5, 25.3, 24.1, 22.2, 21.7],
+        backgroundColor: d => d.raw > 25 ? '#f4a261' : d.raw > 24 ? '#e9c46a' : '#52b788',
+        borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 18, grid: { color: 'rgba(128,128,128,.1)' }, ticks: { font: { size: 11 } } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function renderHistChart() {
+  if (histChartInst) histChartInst.destroy();
+  const ctx = document.getElementById('histChart').getContext('2d');
+  if (bmiHistory.length === 0) return;
+  histChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: bmiHistory.map(h => h.date),
+      datasets: [{
+        label: 'BMI', data: bmiHistory.map(h => h.bmi),
+        borderColor: '#52b788', backgroundColor: 'rgba(82,183,136,.12)',
+        borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#2d6a4f', tension: .35, fill: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: { min: 10, max: 45,
+          grid: { color: 'rgba(128,128,128,.1)' },
+          ticks: { font: { size: 11 } },
+          afterDataLimits(scale) {
+            scale.max = Math.max(scale.max, 30);
+            scale.min = Math.min(scale.min, 16);
+          }
+        }
+      }
+    }
+  });
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function saveToHistory() {
+  if (!currentBMI) { alert('Calculate your BMI first!'); return; }
+  const entry = {
+    bmi: parseFloat(currentBMI.toFixed(1)),
+    cat: bmiCategory(currentBMI).label,
+    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' }),
+    ts: Date.now()
+  };
+  bmiHistory.push(entry);
+  localStorage.setItem('bmiHistory', JSON.stringify(bmiHistory));
+  alert('✅ Saved to history!');
+}
+
+function renderHistory() {
+  renderHistChart();
+  const el = document.getElementById('history-list');
+  if (bmiHistory.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:.9rem">No records yet.</p>'; return;
+  }
+  el.innerHTML = [...bmiHistory].reverse().map((h, i) => {
+    const real_i = bmiHistory.length - 1 - i;
+    const prev = bmiHistory[real_i - 1];
+    let trend = '';
+    if (prev) {
+      if (h.bmi < prev.bmi) trend = `<span class="trend-arrow" style="color:var(--green)">↘ ${(prev.bmi - h.bmi).toFixed(1)}</span>`;
+      else if (h.bmi > prev.bmi) trend = `<span class="trend-arrow" style="color:var(--red)">↗ ${(h.bmi - prev.bmi).toFixed(1)}</span>`;
+      else trend = `<span class="trend-arrow" style="color:var(--muted)">→ same</span>`;
+    }
+    const cat = bmiCategory(h.bmi);
+    return `<div class="history-row">
+      <div class="h-bmi" style="color:${cat.color}">${h.bmi}</div>
+      <div class="h-info">
+        <div class="h-cat" style="color:${cat.color}">${h.cat} ${trend}</div>
+        <div class="h-date">${h.date}</div>
+      </div>
+      <button class="h-del" onclick="deleteHistory(${real_i})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteHistory(i) {
+  bmiHistory.splice(i, 1);
+  localStorage.setItem('bmiHistory', JSON.stringify(bmiHistory));
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm('Clear all history?')) return;
+  bmiHistory = [];
+  localStorage.setItem('bmiHistory', '[]');
+  renderHistory();
+}
+
+// ============================================================
+// COPY RESULT
+// ============================================================
+function copyResult() {
+  if (!currentBMI) return;
+  const cat = bmiCategory(currentBMI);
+  const text = `BMI Result: ${currentBMI.toFixed(1)} — ${cat.label}\nGenerated by BMI Pro (Biology Project)`;
+  navigator.clipboard.writeText(text).then(() => alert('✅ Copied to clipboard!'));
+}
+
+// ============================================================
+// TIPS ACCORDION
+// ============================================================
+function renderTips() {
+  const exercise = [
+    ['Aerobic Exercise', 'WHO recommends 150–300 min/week of moderate-intensity aerobic activity (brisk walking, cycling, swimming) or 75–150 min of vigorous activity (running, HIIT). Aerobic exercise improves cardiovascular health, insulin sensitivity, and promotes fat oxidation at the cellular level.'],
+    ['Strength Training', 'Resistance training 2–3× per week increases muscle mass, which raises your Basal Metabolic Rate (BMR) — meaning you burn more calories even at rest. Key exercises: squats, deadlifts, push-ups, rows.'],
+    ['NEAT (Non-Exercise Activity)', 'Non-Exercise Activity Thermogenesis accounts for 15–50% of daily calories burned. Take stairs, walk during calls, stand while studying — small habits add up to hundreds of extra calories per day.'],
+    ['Flexibility & Recovery', 'Stretching, yoga, and adequate sleep (7–9 hours) are essential for muscle recovery, cortisol regulation, and injury prevention. Chronic poor sleep elevates ghrelin (hunger hormone) and lowers leptin (satiety hormone).'],
+  ];
+  const nutrition = [
+    ['Macronutrients Balance', 'A balanced diet includes: Carbohydrates (45–65% of calories) — prefer complex carbs (whole grains, legumes); Proteins (10–35%) — essential for muscle repair; Fats (20–35%) — prioritize unsaturated fats from nuts, fish, and olive oil.'],
+    ['Micronutrients & Vitamins', 'Key micronutrients for metabolic health: Vitamin D (bone health, immune function), Iron (oxygen transport), Calcium (bone density), Zinc (enzyme function), Omega-3 fatty acids (anti-inflammatory).'],
+    ['Hydration', 'Water is essential for every metabolic reaction. Aim for 2–3 litres/day. Dehydration reduces cognitive performance by up to 20% and can be mistaken for hunger. Avoid sugary drinks — a 500ml soda can contain 55g of sugar.'],
+    ['Meal Timing', 'Eating at regular intervals stabilises blood glucose and insulin levels. Avoid skipping breakfast — it is linked to higher overall caloric intake. The plate method: ½ vegetables, ¼ lean protein, ¼ whole grains.'],
+  ];
+  const mental = [
+    ['Sleep & Weight', 'Research shows adults sleeping fewer than 6 hours/night have significantly higher BMI on average. Poor sleep elevates cortisol (promotes fat storage), disrupts appetite hormones, and increases cravings for high-calorie foods.'],
+    ['Stress Management', 'Chronic psychological stress elevates cortisol, promoting visceral fat accumulation (central obesity). Proven strategies include: mindfulness meditation, progressive muscle relaxation, journaling, and social connection.'],
+    ['Eating Psychology', 'Mindful eating — paying attention to hunger/fullness signals, eating slowly, and reducing screen time during meals — reduces overeating by up to 20% in studies. Emotional eating is a recognized clinical condition.'],
+    ['Body Image & Mental Health', 'Health is holistic. Weight alone does not define fitness or wellbeing. Body image dissatisfaction is linked to disordered eating. Focus on how you feel, your energy levels, and strength — not just a number on a scale.'],
+  ];
+  buildAccordion('acc-exercise', exercise);
+  buildAccordion('acc-nutrition', nutrition);
+  buildAccordion('acc-mental', mental);
+
+  const habits = [
+    ['🌅', 'Morning Sun', '10 min of morning sunlight boosts vitamin D & regulates circadian rhythm'],
+    ['💧', '8 Glasses Water', 'Drink a glass of water before each meal to aid digestion & manage hunger'],
+    ['🥦', 'Eat the Rainbow', 'Include vegetables of 5 different colours daily for micronutrient diversity'],
+    ['🚶', '10,000 Steps', 'Aim for 8–10k steps daily — even broken up into short walks throughout the day'],
+    ['📵', 'Screen-free Meals', 'Eating without screens improves mindfulness and reduces overeating by ~20%'],
+    ['😴', 'Consistent Bedtime', 'Sleep and wake at the same time daily to regulate your circadian biology'],
+  ];
+  document.getElementById('habit-cards').innerHTML = habits.map(([icon, title, desc]) =>
+    `<div class="stat-card" style="text-align:left;padding:14px 16px">
+      <div style="font-size:1.5rem;margin-bottom:6px">${icon}</div>
+      <div style="font-weight:600;font-size:.9rem;margin-bottom:4px">${title}</div>
+      <div style="font-size:.78rem;color:var(--muted);line-height:1.5">${desc}</div>
+    </div>`
+  ).join('');
+}
+
+function buildAccordion(containerId, items) {
+  document.getElementById(containerId).innerHTML = items.map((item, i) => `
+    <div class="accordion-item">
+      <button class="accordion-header" onclick="toggleAcc(this)">
+        <span>${item[0]}</span><span class="acc-icon">+</span>
+      </button>
+      <div class="accordion-body">${item[1]}</div>
+    </div>`
+  ).join('');
+}
+
+function toggleAcc(btn) {
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderTips();
+});
+
+// ============================================================
+// AI DIET PLANNER
+// ============================================================
+let dietPlanData = null;
+let activeDayIndex = 0;
+let macroChartInst = null;
+let dietChatHistory = [];
+let dietChatContext = '';
+
+function showPage_diet() {
+  if (currentBMI) {
+    document.getElementById('d-bmi-notice').innerHTML =
+      `✅ <strong>BMI data loaded:</strong> BMI ${currentBMI.toFixed(1)} (${bmiCategory(currentBMI).label}). The AI will personalise your calories and macros accordingly.`;
+    document.getElementById('d-bmi-notice').className = 'note';
+  }
+}
+
+async function generateDietPlan() {
+  const diet     = document.getElementById('d-diet').value;
+  const goal     = document.getElementById('d-goal').value;
+  const allergies= document.getElementById('d-allergies').value || 'none';
+  const meals    = document.getElementById('d-meals').value;
+  const cuisine  = document.getElementById('d-cuisine').value;
+  const days     = parseInt(document.getElementById('d-days').value);
+
+  // Build BMI context string
+  let bmiCtx = '';
+  if (currentBMI && currentWeightKg && currentHeightM) {
+    const ag = document.getElementById('age').value || '20';
+    const sx = document.getElementById('sex').value || 'male';
+    const ac = parseFloat(document.getElementById('activity').value) || 1.55;
+    const bmrV = bmr(currentWeightKg, currentHeightM, parseInt(ag), sx);
+    const tdee = Math.round(bmrV * ac);
+    bmiCtx = `The user's BMI is ${currentBMI.toFixed(1)} (${bmiCategory(currentBMI).label}), weight ${currentWeightKg.toFixed(1)} kg, height ${(currentHeightM*100).toFixed(0)} cm, age ${ag}, sex ${sx}. Their TDEE is approximately ${tdee} kcal/day.`;
+  } else {
+    bmiCtx = 'BMI data not provided. Use sensible default calorie targets for an average adult.';
+  }
+
+  const goalMap = { lose:'lose weight (caloric deficit of ~500 kcal)', maintain:'maintain current weight', gain:'gain muscle mass (caloric surplus of ~300 kcal)', energy:'boost energy and vitality' };
+  const mealMap = { '3':'breakfast, lunch, dinner', '4':'breakfast, lunch, dinner, 1 snack', '5':'breakfast, morning snack, lunch, evening snack, dinner', '6':'6 small evenly spaced meals' };
+
+  const prompt = `You are a certified nutritionist AI. Create a ${days}-day personalised diet plan.
+
+USER PROFILE:
+${bmiCtx}
+Diet type: ${diet}
+Goal: ${goalMap[goal]}
+Allergies/avoid: ${allergies}
+Meals per day: ${mealMap[meals]}
+Cuisine preference: ${cuisine}
+
+INSTRUCTIONS:
+Return ONLY a valid JSON object (no markdown, no backticks, no explanation) with this exact structure:
+{
+  "dailyCalories": number,
+  "macros": { "protein": number (g), "carbs": number (g), "fat": number (g), "fiber": number (g) },
+  "days": [
+    {
+      "day": "Day 1",
+      "meals": [
+        {
+          "name": "Breakfast",
+          "icon": "🌅",
+          "calories": number,
+          "items": [
+            { "food": "food name with quantity", "calories": number, "protein": number, "carbs": number, "fat": number }
+          ]
+        }
+      ]
+    }
+  ],
+  "grocery": {
+    "Proteins": ["item1", "item2"],
+    "Vegetables": ["item1"],
+    "Fruits": ["item1"],
+    "Grains & Carbs": ["item1"],
+    "Dairy & Alternatives": ["item1"],
+    "Oils & Condiments": ["item1"]
+  },
+  "swaps": [
+    { "from": "unhealthy food", "to": "healthy alternative", "reason": "brief biology reason" }
+  ]
+}
+
+Make meals realistic, delicious, and matching the cuisine preference. Include ${days} days. Include 6 food swaps.`;
+
+  document.getElementById('d-result').style.display = 'none';
+  document.getElementById('d-loading').style.display = 'block';
+  document.getElementById('d-gen-btn').disabled = true;
+
+  const loadMsgs = [
+    'Analysing your BMI and calorie needs...',
+    'Selecting foods matching your diet type...',
+    'Calculating macro balance...',
+    'Building your grocery list...',
+    'Finishing up your personalised plan...'
+  ];
+  let mi = 0;
+  const loadInt = setInterval(() => {
+    if (mi < loadMsgs.length) document.getElementById('d-load-msg').textContent = loadMsgs[mi++];
+  }, 1200);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    clearInterval(loadInt);
+
+    let raw = data.content.map(b => b.text || '').join('');
+    raw = raw.replace(/```json|```/g, '').trim();
+    const plan = JSON.parse(raw);
+    dietPlanData = plan;
+    dietChatContext = `The user has a ${days}-day ${diet} diet plan targeting ${goalMap[goal]}. Daily calories: ${plan.dailyCalories} kcal. Macros: protein ${plan.macros.protein}g, carbs ${plan.macros.carbs}g, fat ${plan.macros.fat}g. Cuisine: ${cuisine}. Allergies: ${allergies}.`;
+    dietChatHistory = [];
+    renderDietPlan(plan, days);
+  } catch(e) {
+    clearInterval(loadInt);
+    document.getElementById('d-loading').style.display = 'none';
+    document.getElementById('d-gen-btn').disabled = false;
+    alert('Could not generate plan. Please check your connection and try again.\n\nError: ' + e.message);
+  }
+}
+
+function renderDietPlan(plan, days) {
+  document.getElementById('d-loading').style.display = 'none';
+  document.getElementById('d-gen-btn').disabled = false;
+  document.getElementById('d-result').style.display = 'block';
+
+  // Macro stats
+  document.getElementById('d-macro-stats').innerHTML = [
+    { label: 'Calories', val: plan.dailyCalories + ' kcal', sub: 'daily target' },
+    { label: 'Protein', val: plan.macros.protein + 'g', sub: 'builds muscle' },
+    { label: 'Carbs', val: plan.macros.carbs + 'g', sub: 'main energy' },
+    { label: 'Fat', val: plan.macros.fat + 'g', sub: 'essential fats' },
+  ].map(s => `<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-val">${s.val}</div><div class="stat-sub">${s.sub}</div></div>`).join('');
+
+  // Macro pie chart
+  if (macroChartInst) macroChartInst.destroy();
+  const mCtx = document.getElementById('macroChart').getContext('2d');
+  const pCal = plan.macros.protein * 4;
+  const cCal = plan.macros.carbs * 4;
+  const fCal = plan.macros.fat * 9;
+  macroChartInst = new Chart(mCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Protein', 'Carbohydrates', 'Fat'],
+      datasets: [{ data: [pCal, cCal, fCal], backgroundColor: ['#2d6a4f','#52b788','#b7e4c7'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 12 }, padding: 12 } },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.raw} kcal (${Math.round(ctx.raw / (pCal+cCal+fCal) * 100)}%)` } }
+      }
+    }
+  });
+
+  // Day tabs
+  activeDayIndex = 0;
+  const tabsEl = document.getElementById('d-day-tabs');
+  tabsEl.innerHTML = plan.days.map((d, i) =>
+    `<button class="day-tab${i===0?' active':''}" onclick="switchDay(${i},this)">${d.day}</button>`
+  ).join('');
+  renderDay(plan.days[0]);
+
+  // Grocery
+  const icons = { 'Proteins':'🥩', 'Vegetables':'🥦', 'Fruits':'🍎', 'Grains & Carbs':'🌾', 'Dairy & Alternatives':'🥛', 'Oils & Condiments':'🫒' };
+  document.getElementById('d-grocery').innerHTML = Object.entries(plan.grocery).map(([cat, items]) =>
+    `<div class="grocery-cat">
+      <h4>${icons[cat]||'🛒'} ${cat}</h4>
+      <div class="grocery-grid">${items.map(item =>
+        `<div class="grocery-item" onclick="this.classList.toggle('checked')">
+          <span style="color:var(--green)">☐</span><span>${item}</span>
+        </div>`
+      ).join('')}</div>
+    </div>`
+  ).join('');
+
+  // Swaps
+  document.getElementById('d-swaps').innerHTML = `<div>${plan.swaps.map(s =>
+    `<div class="swap-row">
+      <span class="swap-from">${s.from}</span>
+      <span class="swap-arrow">→</span>
+      <span class="swap-to">${s.to}</span>
+      <span class="swap-reason">💡 ${s.reason}</span>
+    </div>`
+  ).join('')}</div>`;
+
+  // Chat quick questions
+  const qq = [
+    'Can I meal prep this plan?',
+    'What are good pre-workout snacks?',
+    'How much water should I drink?',
+    'Can I swap any meal for something simpler?',
+    'What supplements should I take?'
+  ];
+  document.getElementById('d-quick-q').innerHTML = qq.map(q =>
+    `<button class="quick-q-btn" onclick="askQuick('${q}')">${q}</button>`
+  ).join('');
+  document.getElementById('d-chat-history').innerHTML = `
+    <div style="display:flex">
+      <div class="chat-bubble ai">👋 Hi! I'm your AI nutritionist. I've created your personalised ${plan.days.length}-day meal plan with <strong>${plan.dailyCalories} kcal/day</strong>. Ask me anything about your plan, substitutions, or nutrition!</div>
+    </div>`;
+
+  document.getElementById('d-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function switchDay(i, btn) {
+  activeDayIndex = i;
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderDay(dietPlanData.days[i]);
+}
+
+function renderDay(dayData) {
+  const mealIcons = { breakfast:'🌅', lunch:'☀️', dinner:'🌙', snack:'🍎', morning:'🌤️', evening:'🌆' };
+  document.getElementById('d-meals-output').innerHTML = dayData.meals.map((meal, mi) => {
+    const iconKey = Object.keys(mealIcons).find(k => meal.name.toLowerCase().includes(k)) || 'breakfast';
+    const icon = meal.icon || mealIcons[iconKey] || '🍽️';
+    return `<div class="meal-block">
+      <div class="meal-header" onclick="toggleMeal(this)">
+        <span class="meal-icon">${icon}</span>
+        <span class="meal-name">${meal.name}</span>
+        <span class="meal-cal">~${meal.calories} kcal</span>
+        <span style="color:var(--muted);margin-left:4px;font-size:.9rem">▾</span>
+      </div>
+      <div class="meal-body${mi===0?' open':''}">
+        ${meal.items.map(item => `
+          <div class="meal-item">
+            <span class="mi-dot"></span>
+            <span class="mi-food">${item.food}</span>
+            <span class="mi-macro">${item.calories}kcal · P:${item.protein}g · C:${item.carbs}g · F:${item.fat}g</span>
+          </div>`).join('')}
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);font-size:.78rem;color:var(--muted);display:flex;gap:16px">
+          <span>Total: <strong style="color:var(--text)">${meal.calories} kcal</strong></span>
+          <span>P: <strong style="color:var(--green)">${meal.items.reduce((s,i)=>s+i.protein,0)}g</strong></span>
+          <span>C: <strong style="color:var(--amber)">${meal.items.reduce((s,i)=>s+i.carbs,0)}g</strong></span>
+          <span>F: <strong style="color:var(--blue)">${meal.items.reduce((s,i)=>s+i.fat,0)}g</strong></span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleMeal(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ============================================================
+// DIET CHAT
+// ============================================================
+async function sendDietChat() {
+  const input = document.getElementById('d-chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  addChatBubble(q, 'user');
+  addChatBubble('...', 'ai', true);
+
+  dietChatHistory.push({ role: 'user', content: q });
+
+  try {
+    const sysPrompt = `You are a helpful, friendly AI nutritionist. Context about the user's diet plan: ${dietChatContext}. Answer concisely in 2-4 sentences. Be practical and specific. Do not use markdown headers.`;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        system: sysPrompt,
+        messages: dietChatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content.map(b => b.text || '').join('').trim();
+    dietChatHistory.push({ role: 'assistant', content: reply });
+    replaceLastAIBubble(reply);
+  } catch(e) {
+    replaceLastAIBubble('Sorry, I could not connect. Please check your internet and try again.');
+  }
+}
+
+function askQuick(q) {
+  document.getElementById('d-chat-input').value = q;
+  sendDietChat();
+}
+
+function addChatBubble(text, who, isLoading=false) {
+  const ch = document.getElementById('d-chat-history');
+  const div = document.createElement('div');
+  div.style.display = 'flex';
+  div.style.justifyContent = who === 'user' ? 'flex-end' : 'flex-start';
+  const bubble = document.createElement('div');
+  bubble.className = `chat-bubble ${who}`;
+  if (isLoading) bubble.setAttribute('data-loading', 'true');
+  bubble.textContent = text;
+  div.appendChild(bubble);
+  ch.appendChild(div);
+  ch.scrollTop = ch.scrollHeight;
+}
+
+function replaceLastAIBubble(text) {
+  const ch = document.getElementById('d-chat-history');
+  const loading = ch.querySelector('[data-loading]');
+  if (loading) { loading.textContent = text; loading.removeAttribute('data-loading'); }
+  else addChatBubble(text, 'ai');
+  ch.scrollTop = ch.scrollHeight;
+}
+
+function copyDietPlan() {
+  if (!dietPlanData) return;
+  let text = `MY AI DIET PLAN\n${'='.repeat(40)}\n`;
+  text += `Daily Calories: ${dietPlanData.dailyCalories} kcal\n`;
+  text += `Protein: ${dietPlanData.macros.protein}g | Carbs: ${dietPlanData.macros.carbs}g | Fat: ${dietPlanData.macros.fat}g\n\n`;
+  dietPlanData.days.forEach(day => {
+    text += `\n${day.day.toUpperCase()}\n${'-'.repeat(30)}\n`;
+    day.meals.forEach(meal => {
+      text += `\n${meal.name} (~${meal.calories} kcal)\n`;
+      meal.items.forEach(item => { text += `  • ${item.food} — ${item.calories} kcal\n`; });
+    });
+  });
+  navigator.clipboard.writeText(text).then(() => alert('✅ Plan copied to clipboard!'));
+}
+
+// Patch showPage to trigger diet page init
+const _origShowPage = showPage;
+function showPage(id) {
+  _origShowPage(id);
+  if (id === 'diet') showPage_diet();
+}
+</script>
+</body>
+</html>
